@@ -1,7 +1,10 @@
 # Gardindesign-kilowott-prototypes
 
-## rosland-gardindesign/
+## Rosland Gardindesign website (`docs/`)
 
-Static multi-page website for Rosland Gardindesign (HTML, CSS, JS, no build step).
-Open `rosland-gardindesign/index.html` via a local server, or deploy the contents of that folder to any static host.
-See `rosland-gardindesign/README-DEPLOY.md` and `rosland-gardindesign/TRACKING.md`.
+Static multi-page website (HTML, CSS, JS, no build step), published with GitHub Pages:
+https://salesteam-create.github.io/Gardindesign-kilowott-prototypes/
+
+GitHub Pages setting: Settings → Pages → Source "Deploy from a branch", folder `/docs`.
+
+See `docs/README-DEPLOY.md` (hosting and go-live checklist) and `docs/TRACKING.md` (analytics events).

@@ -14,7 +14,7 @@ om-studioet.html      Om studioet
 arkitekter.html       For arkitekter og entreprenører
 kontakt.html          Kontakt og book befaring (enquiry form)
 personvern.html       Personvern og cookies
-404.html              "page not found" page (uses /-paths, so the site must sit at the domain root)
+404.html              "page not found" page (works at the domain root and under /Gardindesign-kilowott-prototypes/ on GitHub Pages)
 assets/style.css      design and layout for every page
 assets/main.js        homepage scroll animations, menu, loader, form behaviour
 assets/page.js        the same animations for the inner pages
