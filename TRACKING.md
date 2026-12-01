@@ -11,7 +11,7 @@ watch the browser console.
 
 | Event | When | Useful parameters |
 |---|---|---|
-| `generate_lead` | Contact form sent and valid (homepage or kontakt.html) | `form` (kontakt / kontaktside), `page`, `lead_type` (befaring / tilbud / stoffprover / prosjekt / annet), `interests`, `has_phone`, `has_company`, `has_message`, `utm_source`, `utm_medium`, `utm_campaign`, `referrer` |
+| `generate_lead` | Contact form sent and valid (homepage or kontakt.html) | `form` (kontakt / kontaktside), `page`, `lead_type` (befaring / tilbud / prosjekt / annet), `interests`, `has_phone`, `has_company`, `has_message`, `utm_source`, `utm_medium`, `utm_campaign`, `referrer` |
 
 In GA4, mark `generate_lead` as a **key event** (conversion).
 
@@ -19,7 +19,7 @@ In GA4, mark `generate_lead` as a **key event** (conversion).
 
 | Event | When | Parameters |
 |---|---|---|
-| `cta_click` | Any "Book befaring", "Bestill stoffprøver" or "Send en forespørsel" link | `cta_text`, `location` (header, arkitekter, menu, …) |
+| `cta_click` | Any "Book befaring" or "Send prosjektforespørsel" link | `cta_text`, `location` (header, arkitekter, menu, …) |
 | `contact_click` | Phone or email link clicked | `method` (phone / email), `location` |
 | `form_start` | First field in the form is focused | `first_field` |
 | `form_interest_select` | A service chip is ticked or unticked | `interest`, `checked` |
@@ -64,7 +64,7 @@ receives the form can see which campaign or channel each enquiry came from.
 ## Multi-page site and cookie consent
 
 - `track.js` runs on every page. `page_ready` and `generate_lead` include `page` (the path).
-- Links to `kontakt.html` count as `cta_click`. Preset links such as `kontakt.html?type=stoffprover&tema=akustikk`
+- Links to `kontakt.html` count as `cta_click`. Preset links such as `kontakt.html?type=befaring&tema=akustikk`
   pre-select the form and are reported as `preset`.
 - Menu and footer clicks report the destination page in `target`.
 - **Consent:** every page sets Google Consent Mode defaults to *denied* in `<head>`. The cookie banner (`site.js`)

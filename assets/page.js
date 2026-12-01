@@ -391,7 +391,7 @@
   }
   function initFaqPlain() { /* native <details> works without JS */ }
 
-  // Preselect choices from links such as kontakt.html?type=stoffprover&tema=akustikk
+  // Preselect choices from links such as kontakt.html?type=befaring&tema=akustikk
   function prefillForm() {
     const form = $('.form'); if (!form) return;
     const q = new URLSearchParams(location.search);

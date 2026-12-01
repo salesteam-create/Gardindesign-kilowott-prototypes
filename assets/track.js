@@ -51,7 +51,7 @@
   }
   window.roslandLeadSource = source;
 
-  /* ---------- CTA clicks (Book befaring, Bestill stoffprøver, Send en forespørsel …) ---------- */
+  /* ---------- CTA clicks (Book befaring, Send prosjektforespørsel …) ---------- */
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a, button');
     if (!a) return;
@@ -169,7 +169,7 @@
         track('generate_lead', {
           form: formName,
           page: location.pathname,
-          lead_type: enquiry || (interests.includes('stoffprøver') ? 'stoffprover' : 'befaring'),
+          lead_type: enquiry || 'befaring',
           interests: interests.join(',') || 'ikke valgt',
           has_message: hasMessage, has_phone: hasPhone, has_company: hasCompany,
           utm_source: source.utm_source, utm_medium: source.utm_medium, utm_campaign: source.utm_campaign,
