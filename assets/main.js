@@ -206,10 +206,13 @@
       const m = i < half ? half - 1 - i : i - half;
       const delay = m * rnd(.085, .11) + rnd(0, .03);
       return { el, m, left: i < half, G: rnd(.04, .066), delay, span: 1 - delay - rnd(0, .06),
-               ease: easeSet[Math.floor(rnd(0, easeSet.length))], sway: .82 + .18 * (1 - m / (half - 1)) * rnd(.9, 1.1) };
+               ease: easeSet[Math.floor(rnd(0, easeSet.length))],
+               // movement lives in the centre: the fold at the wall is fixed (0), the leading fold moves most (1)
+               sway: Math.pow(1 - m / (half - 1), 1.3) * rnd(.94, 1.04) };
     });
     gsap.set(strips, { transformOrigin: (i) => i < half ? 'left top' : 'right top' });
 
+    const OV = 10, LAP = 16;                  // OV = layout overlap from the CSS (margin-right:-10px)
     const P = { p: 0 };                       // 0 = closed, 1 = gathered at the sides (scrubbed by scroll)
     const hem = { L: { s: 0, v: 0, prev: null }, R: { s: 0, v: 0, prev: null } };
     const render = () => {
@@ -222,21 +225,25 @@
       });
       // left panel: contiguous from the wall (i = 0) to the leading edge; right panel mirrored
       for (let i = 0; i < half; i++) { fold[i].x = accL - i * w; accL += widths[i]; }
-      for (let i = n - 1; i >= half; i--) { accR += widths[i]; fold[i].x = (W - accR + widths[i]) - (i + 1) * w; }
+      // strips are w + OV wide in the layout (negative margins), so their natural right edge is (i + 1) * w + OV
+      for (let i = n - 1; i >= half; i--) { accR += widths[i]; fold[i].x = (W - accR + widths[i]) - (i + 1) * w - OV; }
       // hem spring: the lean follows the leading edge's speed; the spring makes it lag, overshoot and settle
       [['L', accL, 1], ['R', W - accR, -1]].forEach(([k, edge, dir]) => {
         const h = hem[k], vel = h.prev === null ? 0 : edge - h.prev; h.prev = edge;
-        const target = gsap.utils.clamp(-3.2, 3.2, -vel * dir * .16) * dir;
+        const target = gsap.utils.clamp(-2.6, 2.6, -vel * dir * .14) * dir;
         h.v += (target - h.s) * .09; h.v *= .86; h.s += h.v;
       });
+      // each fold overlaps its neighbour by a fixed LAP px on screen, however compressed it is,
+      // so a difference in lean between neighbours never opens a gap
       fold.forEach((f, i) => gsap.set(f.el, {
-        x: f.x, scaleX: widths[i] / w, '--gather': f.g,
+        x: f.x, scaleX: (widths[i] + LAP) / (w + OV), '--gather': f.g,
         skewX: (f.left ? hem.L.s : hem.R.s) * f.sway
       }));
     };
     // the closed curtain breathes a little, as if there is air in the room
-    const idle = strips.map(el => gsap.to(el, {
-      rotation: () => rnd(-.1, .1), duration: () => rnd(2.8, 5), ease: 'sine.inOut',
+    // (only the folds near the centre; the outer folds hang still so the screen edges never lift)
+    const idle = fold.filter(f => f.sway > .25).map(f => gsap.to(f.el, {
+      rotation: () => rnd(-.12, .12) * f.sway, duration: () => rnd(2.8, 5), ease: 'sine.inOut',
       repeat: -1, yoyo: true, repeatRefresh: true, delay: rnd(0, 2)
     }));
     // the motion loop only works while the curtain can be seen (or is still settling)

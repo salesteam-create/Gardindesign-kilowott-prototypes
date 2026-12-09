@@ -83,20 +83,21 @@ figure{margin:0}
 .loader__count{position:absolute;right:var(--gut);bottom:28px;font-family:var(--sans);font-size:clamp(64px,10vw,150px);line-height:.8;letter-spacing:-.04em;color:var(--havre)}
 
 /* ---------- linen curtain (hero, loader, page change) ----------
-   Two layers multiplied together: a rendered fold map (curtain-folds.jpg, 12 folds, one per strip,
+   Two layers: a rendered fold map (curtain-folds.jpg, 12 folds, one per strip,
    valleys on the strip edges so strips meet without a seam) and a seamless weave tile made from the
-   studio's linen photo (curtain-weave.jpg), kept at true thread scale on every screen.
-   Strips overlap by 6px so no hairline of the dark stage shows between them. */
+   studio's linen photo (curtain-weave.jpg, hard-light blend: lightens raised threads, darkens the gaps),
+   kept at true thread scale on every screen.
+   Strips overlap by 10px so no hairline of the dark stage shows between them. */
 .hero__pleats span,.loader__pleats span,.ptrans span{
-  margin-right:-6px;background-color:#EAE4DA;
+  margin-right:-10px;background-color:#EAE4DA;
   background-image:url(img/curtain-weave.jpg),url(img/curtain-folds.jpg);
-  background-size:240px 240px,1200% 100%;background-repeat:repeat,no-repeat;background-blend-mode:multiply}
+  background-size:300px 300px,1200% 100%;background-repeat:repeat,no-repeat;background-blend-mode:hard-light,normal}
 .hero__pleats span:nth-child(1){background-position:calc(-0 * 100vw / 12) 0,0.000% 0}.hero__pleats span:nth-child(2){background-position:calc(-1 * 100vw / 12) 0,9.091% 0}.hero__pleats span:nth-child(3){background-position:calc(-2 * 100vw / 12) 0,18.182% 0}.hero__pleats span:nth-child(4){background-position:calc(-3 * 100vw / 12) 0,27.273% 0}.hero__pleats span:nth-child(5){background-position:calc(-4 * 100vw / 12) 0,36.364% 0}.hero__pleats span:nth-child(6){background-position:calc(-5 * 100vw / 12) 0,45.455% 0}.hero__pleats span:nth-child(7){background-position:calc(-6 * 100vw / 12) 0,54.545% 0}.hero__pleats span:nth-child(8){background-position:calc(-7 * 100vw / 12) 0,63.636% 0}.hero__pleats span:nth-child(9){background-position:calc(-8 * 100vw / 12) 0,72.727% 0}.hero__pleats span:nth-child(10){background-position:calc(-9 * 100vw / 12) 0,81.818% 0}.hero__pleats span:nth-child(11){background-position:calc(-10 * 100vw / 12) 0,90.909% 0}.hero__pleats span:nth-child(12){background-position:calc(-11 * 100vw / 12) 0,100.000% 0}
 .loader__pleats span:nth-child(1),.ptrans span:nth-child(1){background-position:calc(-0 * 100vw / 8) 0,0.000% 0}.loader__pleats span:nth-child(2),.ptrans span:nth-child(2){background-position:calc(-1 * 100vw / 8) 0,9.091% 0}.loader__pleats span:nth-child(3),.ptrans span:nth-child(3){background-position:calc(-2 * 100vw / 8) 0,18.182% 0}.loader__pleats span:nth-child(4),.ptrans span:nth-child(4){background-position:calc(-3 * 100vw / 8) 0,27.273% 0}.loader__pleats span:nth-child(5),.ptrans span:nth-child(5){background-position:calc(-4 * 100vw / 8) 0,36.364% 0}.loader__pleats span:nth-child(6),.ptrans span:nth-child(6){background-position:calc(-5 * 100vw / 8) 0,45.455% 0}.loader__pleats span:nth-child(7),.ptrans span:nth-child(7){background-position:calc(-6 * 100vw / 8) 0,54.545% 0}.loader__pleats span:nth-child(8),.ptrans span:nth-child(8){background-position:calc(-7 * 100vw / 8) 0,63.636% 0}
 /* folds darken as they gather to the sides (main.js tweens --gather from 0 to 1) */
 .hero__pleats span::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(90deg,rgba(60,48,36,.22),rgba(60,48,36,.04) 45%,rgba(60,48,36,.26));opacity:var(--gather,0)}
-@media (max-width:900px){.hero__pleats span,.loader__pleats span,.ptrans span{background-size:170px 170px,1200% 100%}}
+@media (max-width:900px){.hero__pleats span,.loader__pleats span,.ptrans span{background-size:210px 210px,1200% 100%}}
 
 /* ---------- cursor ---------- */
 .cursor{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:300;opacity:0}
