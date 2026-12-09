@@ -192,35 +192,82 @@
 
   /* ---------- HERO: curtain opens on scroll ---------- */
   mm.add('(min-width: 0px)', () => {
-    const strips = $$('.hero__pleats span');
+    /* A real curtain is two connected panels hanging from a rail. When the leading edge is pulled,
+       the fold next to it bunches first and the bunching travels outward, so folds never separate.
+       The hem lags behind the rail while it moves and swings back when it stops (a small spring
+       driven by how fast the panel moves). Every fold gets slightly different timing and depth. */
+    const pleats = $('.hero__pleats');
+    const strips = $$('span', pleats);
     const n = strips.length, half = n / 2;
-    const G = 0.05; // gathered folds stay a slim frame, clear of the header
-    const sw = () => innerWidth / n;
-    gsap.set(strips, { transformOrigin: (i) => i < half ? 'left center' : 'right center' });
+    const rnd = gsap.utils.random;
+    const easeSet = ['power2.inOut', 'power3.inOut', 'sine.inOut', 'power1.inOut'].map(e => gsap.parseEase(e));
+    // per fold: m = 0 at the leading (centre) edge .. half-1 at the wall
+    const fold = strips.map((el, i) => {
+      const m = i < half ? half - 1 - i : i - half;
+      const delay = m * rnd(.085, .11) + rnd(0, .03);
+      return { el, m, left: i < half, G: rnd(.04, .066), delay, span: 1 - delay - rnd(0, .06),
+               ease: easeSet[Math.floor(rnd(0, easeSet.length))], sway: .82 + .18 * (1 - m / (half - 1)) * rnd(.9, 1.1) };
+    });
+    gsap.set(strips, { transformOrigin: (i) => i < half ? 'left top' : 'right top' });
+
+    const P = { p: 0 };                       // 0 = closed, 1 = gathered at the sides (scrubbed by scroll)
+    const hem = { L: { s: 0, v: 0, prev: null }, R: { s: 0, v: 0, prev: null } };
+    const render = () => {
+      const W = pleats.offsetWidth, w = W / n;
+      let accL = 0, accR = 0;
+      const widths = fold.map(f => {
+        const t = gsap.utils.clamp(0, 1, (P.p - f.delay) / f.span);
+        f.g = f.ease(t);
+        return w * (1 - (1 - f.G) * f.g);
+      });
+      // left panel: contiguous from the wall (i = 0) to the leading edge; right panel mirrored
+      for (let i = 0; i < half; i++) { fold[i].x = accL - i * w; accL += widths[i]; }
+      for (let i = n - 1; i >= half; i--) { accR += widths[i]; fold[i].x = (W - accR + widths[i]) - (i + 1) * w; }
+      // hem spring: the lean follows the leading edge's speed; the spring makes it lag, overshoot and settle
+      [['L', accL, 1], ['R', W - accR, -1]].forEach(([k, edge, dir]) => {
+        const h = hem[k], vel = h.prev === null ? 0 : edge - h.prev; h.prev = edge;
+        const target = gsap.utils.clamp(-3.2, 3.2, -vel * dir * .16) * dir;
+        h.v += (target - h.s) * .09; h.v *= .86; h.s += h.v;
+      });
+      fold.forEach((f, i) => gsap.set(f.el, {
+        x: f.x, scaleX: widths[i] / w, '--gather': f.g,
+        skewX: (f.left ? hem.L.s : hem.R.s) * f.sway
+      }));
+    };
+    // the closed curtain breathes a little, as if there is air in the room
+    const idle = strips.map(el => gsap.to(el, {
+      rotation: () => rnd(-.1, .1), duration: () => rnd(2.8, 5), ease: 'sine.inOut',
+      repeat: -1, yoyo: true, repeatRefresh: true, delay: rnd(0, 2)
+    }));
+    // the motion loop only works while the curtain can be seen (or is still settling)
+    let lastP = -1;
+    const tick = () => {
+      const st = tl.scrollTrigger;
+      const settled = Math.abs(hem.L.v) + Math.abs(hem.R.v) + Math.abs(hem.L.s) + Math.abs(hem.R.s) < .002;
+      const away = st && scrollY > st.end + innerHeight;
+      if (away && settled && P.p === lastP) return;
+      lastP = P.p; render();
+    };
+    gsap.ticker.add(tick);
+
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: '.hero', start: 'top top', end: () => '+=' + innerHeight * 1.6,
-        pin: true, scrub: 1, invalidateOnRefresh: true,
+        pin: true, anticipatePin: 1, scrub: 1, invalidateOnRefresh: true,
         onUpdate: s => setTone(s.progress > .32 ? 'light' : 'dark'),
-        onLeaveBack: () => setTone('dark')
+        onLeaveBack: () => setTone('dark'),
+        onLeave: () => idle.forEach(t => t.pause()),
+        onEnterBack: () => idle.forEach(t => t.resume())
       }
     });
     tl.to('.hero__curtain-copy', { yPercent: -18, autoAlpha: 0, duration: .3 }, 0)
-      .to(strips, {
-        x: (i) => {
-          const w = sw();
-          if (i < half) return i * w * G - i * w;
-          const j = n - 1 - i;
-          return (innerWidth - j * w * G) - (i + 1) * w;
-        },
-        scaleX: G * 1.02, '--gather': 1, duration: .62, ease: 'power2.inOut',
-        stagger: { each: .012, from: 'center' }
-      }, .04)
+      .to(P, { p: 1, duration: .72 }, .03)
       .to('.hero__media img', { scale: 1, duration: 1 }, 0)
       .to('.hero__reveal-copy', { autoAlpha: 1, y: 0, duration: .25 }, .62)
       .from('.hero__reveal-copy', { y: 40, duration: .25 }, .62)
       .to({}, { duration: .15 });
+    return () => gsap.ticker.remove(tick);
   });
 
   /* ---------- statement: words brighten with scroll ---------- */
