@@ -63,7 +63,7 @@ automatically; on Apache the included `.htaccess` sets it up.
 
 ## Updating later
 
-`index.html` loads the CSS and JS with a version number (`?v=28`). After editing those files,
+`index.html` loads the CSS and JS with a version number (`?v=29`). After editing those files,
 raise the number so visitors get the new version instead of a cached copy.
 
 ## Two page designs, mixed across the site
