@@ -21,7 +21,7 @@ assets/page.js        the same animations for the inner pages
 assets/site.js        page-to-page curtain transition and cookie banner (every page)
 assets/track.js       conversion tracking (see TRACKING.md)
 assets/logo.png       logo (white; recoloured on the page)
-assets/img/           22 images used on the page
+assets/img/           24 images (22 photos + curtain-folds.jpg and curtain-weave.jpg, the linen curtain texture)
 robots.txt            lets search engines index the site
 .htaccess             caching and compression on Apache hosts (Domeneshop, One.com, …)
 _headers              the same for Netlify and Cloudflare Pages
@@ -63,7 +63,7 @@ automatically; on Apache the included `.htaccess` sets it up.
 
 ## Updating later
 
-`index.html` loads the CSS and JS with a version number (`?v=23`). After editing those files,
+`index.html` loads the CSS and JS with a version number (`?v=24`). After editing those files,
 raise the number so visitors get the new version instead of a cached copy.
 
 ## Two page designs, mixed across the site

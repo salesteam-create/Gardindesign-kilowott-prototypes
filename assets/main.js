@@ -214,7 +214,7 @@
           const j = n - 1 - i;
           return (innerWidth - j * w * G) - (i + 1) * w;
         },
-        scaleX: G * 1.02, duration: .62, ease: 'power2.inOut',
+        scaleX: G * 1.02, '--gather': 1, duration: .62, ease: 'power2.inOut',
         stagger: { each: .012, from: 'center' }
       }, .04)
       .to('.hero__media img', { scale: 1, duration: 1 }, 0)
