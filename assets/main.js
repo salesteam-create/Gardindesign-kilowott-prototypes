@@ -58,15 +58,16 @@
   /* ---------- loader ---------- */
   const intro = gsap.timeline({ paused: true });
   const heroLines = $$('.hero__title .li');
+  const heroFade = ['.hero__copy .eyebrow', '.hero__lead', '.hero__meta span'];
   gsap.set(heroLines, { yPercent: 110 });
-  gsap.set(['.hero__curtain-copy .eyebrow', '.hero__hint'], { autoAlpha: 0, y: 20 });
+  gsap.set(heroFade, { autoAlpha: 0, y: 20 });
 
   function runLoader() {
     const loader = $('.loader');
     if (reduce || !loader) {
       loader?.remove(); document.body.classList.remove('is-loading');
       gsap.set(heroLines, { yPercent: 0 });
-      gsap.set(['.hero__curtain-copy .eyebrow', '.hero__hint'], { autoAlpha: 1, y: 0 });
+      gsap.set(heroFade, { autoAlpha: 1, y: 0 });
       lenis?.start(); return;
     }
     const count = $('.js-count');
@@ -81,9 +82,10 @@
       .add(() => intro.play(), '-=.9')
       .add(() => loader.remove());
   }
-  intro.to(heroLines, { yPercent: 0, duration: 1.6, stagger: .12 })
-       .to(['.hero__curtain-copy .eyebrow', '.hero__hint'], { autoAlpha: 1, y: 0, duration: 1.2, stagger: .1 }, '-=1.2')
-       .from('.header > *', { y: -30, autoAlpha: 0, duration: 1.2, stagger: .08 }, '-=1.3');
+  intro.fromTo('.hero__media img', { scale: 1.18 }, { scale: 1.06, duration: 2.6, ease: 'expo.out' }, 0)
+       .to(heroLines, { yPercent: 0, duration: 1.6, stagger: .12 }, 0)
+       .to(heroFade, { autoAlpha: 1, y: 0, duration: 1.2, stagger: .08 }, .4)
+       .from('.header > *', { y: -30, autoAlpha: 0, duration: 1.2, stagger: .08 }, .1);
 
   /* ---------- header tone helpers ---------- */
   const header = $('.header');
@@ -92,7 +94,7 @@
   function initTone() {
   /* ---------- header tone + hide on scroll (created after pins so positions include pin spacing) ---------- */
   $$('[data-tone]').forEach(sec => {
-    if (sec === header || sec.classList.contains('hero')) return;
+    if (sec === header) return;
     ScrollTrigger.create({
       trigger: sec, start: 'top 40px', end: 'bottom 40px',
       onToggle: s => s.isActive && setTone(sec.dataset.tone)
@@ -168,7 +170,7 @@
       if (!el) return;
       const media = el.closest('[data-cursor]');
       const link = el.closest('a, button, summary, label');
-      cur.classList.toggle('on-dark', !!el.closest('[data-tone="light"], .menu, .hero__reveal-copy'));
+      cur.classList.toggle('on-dark', !!el.closest('[data-tone="light"], .menu'));
       const next = media ? 'media:' + media.dataset.cursor : link ? 'link' : 'idle';
       if (next === state) return;
       state = next;
@@ -190,92 +192,11 @@
 
   const mm = gsap.matchMedia();
 
-  /* ---------- HERO: curtain opens on scroll ---------- */
-  mm.add('(min-width: 0px)', () => {
-    /* A real curtain is two connected panels hanging from a rail. When the leading edge is pulled,
-       the fold next to it bunches first and the bunching travels outward, so folds never separate.
-       The hem lags behind the rail while it moves and swings back when it stops (a small spring
-       driven by how fast the panel moves). Every fold gets slightly different timing and depth. */
-    const pleats = $('.hero__pleats');
-    const strips = $$('span', pleats);
-    const n = strips.length, half = n / 2;
-    const rnd = gsap.utils.random;
-    const easeSet = ['power2.inOut', 'power3.inOut', 'sine.inOut', 'power1.inOut'].map(e => gsap.parseEase(e));
-    // per fold: m = 0 at the leading (centre) edge .. half-1 at the wall
-    const fold = strips.map((el, i) => {
-      const m = i < half ? half - 1 - i : i - half;
-      const delay = m * rnd(.085, .11) + rnd(0, .03);
-      return { el, m, left: i < half, G: rnd(.04, .066), delay, span: 1 - delay - rnd(0, .06),
-               ease: easeSet[Math.floor(rnd(0, easeSet.length))],
-               // movement lives in the centre: the fold at the wall is fixed (0), the leading fold moves most (1)
-               sway: Math.pow(1 - m / (half - 1), 1.3) * rnd(.94, 1.04) };
-    });
-    gsap.set(strips, { transformOrigin: (i) => i < half ? 'left top' : 'right top' });
-
-    const OV = 10, LAP = 16;                  // OV = layout overlap from the CSS (margin-right:-10px)
-    const P = { p: 0 };                       // 0 = closed, 1 = gathered at the sides (scrubbed by scroll)
-    const hem = { L: { s: 0, v: 0, prev: null }, R: { s: 0, v: 0, prev: null } };
-    const render = () => {
-      const W = pleats.offsetWidth, w = W / n;
-      let accL = 0, accR = 0;
-      const widths = fold.map(f => {
-        const t = gsap.utils.clamp(0, 1, (P.p - f.delay) / f.span);
-        f.g = f.ease(t);
-        return w * (1 - (1 - f.G) * f.g);
-      });
-      // left panel: contiguous from the wall (i = 0) to the leading edge; right panel mirrored
-      for (let i = 0; i < half; i++) { fold[i].x = accL - i * w; accL += widths[i]; }
-      // strips are w + OV wide in the layout (negative margins), so their natural right edge is (i + 1) * w + OV
-      for (let i = n - 1; i >= half; i--) { accR += widths[i]; fold[i].x = (W - accR + widths[i]) - (i + 1) * w - OV; }
-      // hem spring: the lean follows the leading edge's speed; the spring makes it lag, overshoot and settle
-      [['L', accL, 1], ['R', W - accR, -1]].forEach(([k, edge, dir]) => {
-        const h = hem[k], vel = h.prev === null ? 0 : edge - h.prev; h.prev = edge;
-        const target = gsap.utils.clamp(-2.6, 2.6, -vel * dir * .14) * dir;
-        h.v += (target - h.s) * .09; h.v *= .86; h.s += h.v;
-      });
-      // each fold overlaps its neighbour by a fixed LAP px on screen, however compressed it is,
-      // so a difference in lean between neighbours never opens a gap
-      fold.forEach((f, i) => gsap.set(f.el, {
-        x: f.x, scaleX: (widths[i] + LAP) / (w + OV), '--gather': f.g,
-        skewX: (f.left ? hem.L.s : hem.R.s) * f.sway
-      }));
-    };
-    // the closed curtain breathes a little, as if there is air in the room
-    // (only the folds near the centre; the outer folds hang still so the screen edges never lift)
-    const idle = fold.filter(f => f.sway > .25).map(f => gsap.to(f.el, {
-      rotation: () => rnd(-.12, .12) * f.sway, duration: () => rnd(2.8, 5), ease: 'sine.inOut',
-      repeat: -1, yoyo: true, repeatRefresh: true, delay: rnd(0, 2)
-    }));
-    // the motion loop only works while the curtain can be seen (or is still settling)
-    let lastP = -1;
-    const tick = () => {
-      const st = tl.scrollTrigger;
-      const settled = Math.abs(hem.L.v) + Math.abs(hem.R.v) + Math.abs(hem.L.s) + Math.abs(hem.R.s) < .002;
-      const away = st && scrollY > st.end + innerHeight;
-      if (away && settled && P.p === lastP) return;
-      lastP = P.p; render();
-    };
-    gsap.ticker.add(tick);
-
-    const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        trigger: '.hero', start: 'top top', end: () => '+=' + innerHeight * 1.6,
-        pin: true, anticipatePin: 1, scrub: 1, invalidateOnRefresh: true,
-        onUpdate: s => setTone(s.progress > .32 ? 'light' : 'dark'),
-        onLeaveBack: () => setTone('dark'),
-        onLeave: () => idle.forEach(t => t.pause()),
-        onEnterBack: () => idle.forEach(t => t.resume())
-      }
-    });
-    tl.to('.hero__curtain-copy', { yPercent: -18, autoAlpha: 0, duration: .3 }, 0)
-      .to(P, { p: 1, duration: .72 }, .03)
-      .to('.hero__media img', { scale: 1, duration: 1 }, 0)
-      .to('.hero__reveal-copy', { autoAlpha: 1, y: 0, duration: .25 }, .62)
-      .from('.hero__reveal-copy', { y: 40, duration: .25 }, .62)
-      .to({}, { duration: .15 });
-    return () => gsap.ticker.remove(tick);
-  });
+  /* ---------- HERO: photo drifts and copy lifts away as you scroll past ---------- */
+  gsap.to('.hero__media', { yPercent: 14, ease: 'none',
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to(['.hero__copy', '.hero__reveal-copy'], { yPercent: -10, autoAlpha: 0, ease: 'none',
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 20%', scrub: true } });
 
   /* ---------- statement: words brighten with scroll ---------- */
   $$('.js-scrub-words').forEach(el => {
