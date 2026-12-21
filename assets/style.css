@@ -139,12 +139,13 @@ figure{margin:0}
 .hero{position:relative;height:100vh;height:100svh}
 .hero__stage{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--natt)}
 .hero__media{position:absolute;inset:0}
-.hero__media img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.06);will-change:transform}
-.hero__shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,23,22,.55) 0%,rgba(21,23,22,.28) 42%,rgba(21,23,22,0) 72%),linear-gradient(180deg,rgba(21,23,22,.45) 0%,rgba(21,23,22,.06) 26%,rgba(21,23,22,.1) 58%,rgba(21,23,22,.7) 100%)}
+.hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.06);will-change:transform,opacity;opacity:0}
+.hero__media img.is-active{opacity:1}
+.hero__shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,23,22,.55) 0%,rgba(21,23,22,.28) 42%,rgba(21,23,22,0) 72%),linear-gradient(180deg,rgba(21,23,22,.45) 0%,rgba(21,23,22,.08) 26%,rgba(21,23,22,.2) 55%,rgba(21,23,22,.82) 100%)}
 .hero__copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut) 14vh;pointer-events:none;color:var(--on-dark)}
 .hero__copy .eyebrow{margin-bottom:34px;color:rgba(237,232,223,.82)}
 .hero__title{font-size:clamp(3.2rem,11.2vw,12.5rem);line-height:.9;letter-spacing:-.035em;font-weight:300}
-.hero__title em{color:var(--leire-soft);letter-spacing:-.02em}
+.hero__title em{color:#EBCDB8;letter-spacing:-.02em}   /* lighter clay so it reads on warm and dark photos */
 .hero__title .line:nth-child(2){padding-left:12vw}
 .hero__reveal-copy{position:absolute;left:calc(3vw + var(--gut));right:calc(3vw + var(--gut));bottom:clamp(28px,6vh,64px);display:flex;justify-content:space-between;align-items:flex-end;gap:40px;color:var(--on-dark)}
 .hero__lead{font-size:clamp(20px,2.1vw,32px);line-height:1.3;letter-spacing:-.01em;max-width:24em;margin:0}

@@ -68,7 +68,7 @@
       loader?.remove(); document.body.classList.remove('is-loading');
       gsap.set(heroLines, { yPercent: 0 });
       gsap.set(heroFade, { autoAlpha: 1, y: 0 });
-      lenis?.start(); return;
+      lenis?.start(); heroSlides(); return;
     }
     const count = $('.js-count');
     const c = { v: 0 };
@@ -79,13 +79,35 @@
       .to(['.loader__inner', '.loader__count'], { autoAlpha: 0, y: -20, duration: .6, ease: 'power2.in' }, '+=.1')
       .to('.loader__pleats span', { yPercent: -100, duration: 1.2, stagger: { each: .06, from: 'center' }, ease: 'expo.inOut' }, '-=.2')
       .add(() => { document.body.classList.remove('is-loading'); lenis?.start(); }, '-=.6')
-      .add(() => intro.play(), '-=.9')
+      .add(() => { intro.play(); heroSlides(); }, '-=.9')
       .add(() => loader.remove());
   }
   intro.fromTo('.hero__media img', { scale: 1.18 }, { scale: 1.06, duration: 2.6, ease: 'expo.out' }, 0)
        .to(heroLines, { yPercent: 0, duration: 1.6, stagger: .12 }, 0)
        .to(heroFade, { autoAlpha: 1, y: 0, duration: 1.2, stagger: .08 }, .4)
        .from('.header > *', { y: -30, autoAlpha: 0, duration: 1.2, stagger: .08 }, .1);
+
+  /* ---------- hero slideshow: a calm crossfade to the next photo every 4 seconds ----------
+     The next photo fades in over the current one (no zoom, no slide), the copy stays put.
+     Pauses while the hero is off screen or the tab is hidden. */
+  function heroSlides() {
+    const imgs = $$('.hero__media img');
+    if (imgs.length < 2 || heroSlides.started) return;
+    heroSlides.started = true;
+    let i = 0, timer = null, visible = true;
+    const show = (n) => {
+      const prev = imgs[i]; i = n % imgs.length; const next = imgs[i];
+      gsap.set(imgs, { zIndex: 0 }); gsap.set(prev, { zIndex: 1 });
+      gsap.set(next, { zIndex: 2, opacity: 0 }); next.classList.add('is-active');
+      gsap.to(next, { opacity: 1, duration: 1.4, ease: 'power1.inOut', overwrite: 'auto',
+        onComplete: () => { prev.classList.remove('is-active'); gsap.set(prev, { opacity: 0 }); } });
+    };
+    const run = () => { clearInterval(timer); timer = null;
+      if (visible && document.visibilityState === 'visible') timer = setInterval(() => show(i + 1), 4000); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; run(); }).observe($('.hero'));
+    document.addEventListener('visibilitychange', run);
+    run();
+  }
 
   /* ---------- header tone helpers ---------- */
   const header = $('.header');

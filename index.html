@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=30">
+<link rel="stylesheet" href="assets/style.css?v=31">
 <link rel="preload" as="image" href="assets/img/curtain-folds.jpg">
 <link rel="preload" as="image" href="assets/img/curtain-weave.jpg">
 <link rel="preload" as="image" href="assets/img/cine-livingroom.jpg">
@@ -83,7 +83,11 @@
 <section class="hero" id="top" data-tone="light">
   <div class="hero__stage">
     <div class="hero__media">
-      <img src="assets/img/cine-livingroom.jpg" alt="Lys stue med lette lingardiner foran store vinduer mot fjord og snødekte fjell" fetchpriority="high">
+      <!-- slideshow: a new photo fades in every 4 seconds (main.js); the first one loads first -->
+      <img class="is-active" src="assets/img/cine-livingroom.jpg" alt="Lys stue med lette lingardiner foran store vinduer mot fjord og snødekte fjell" fetchpriority="high">
+      <img src="assets/img/lx-terracotta-chair.jpg" alt="Gardiner i terrakotta og vinrødt bak en stol i metalltråd" loading="lazy" decoding="async">
+      <img src="assets/img/svc-gardiner.jpg" alt="Mørkebrune wavegardiner i myke, jevne bølger" loading="lazy" decoding="async">
+      <img src="assets/img/lx-camel-folds.jpg" alt="Kamelfarget gardin i rolige, dype folder" loading="lazy" decoding="async">
       <div class="hero__shade"></div>
     </div>
 
@@ -385,8 +389,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="assets/main.js?v=30"></script>
-<script src="assets/site.js?v=30"></script>
-<script src="assets/track.js?v=30"></script>
+<script src="assets/main.js?v=31"></script>
+<script src="assets/site.js?v=31"></script>
+<script src="assets/track.js?v=31"></script>
 </body>
 </html>
